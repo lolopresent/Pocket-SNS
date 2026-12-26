@@ -393,7 +393,7 @@ function appLogo(parent,i){
         '<path d="M55 16q-3 2-6 2a10.7 10.7 0 0 0-18 10Q18 27 9 16q-4 8 3 14l-5-1q1 8 9 11l-5 .3q3 7 10 7Q14 52 6 51c25 14 47-5 47-25l5-6-6 1z" transform="translate(0 -3)"/>',
         '<path fill="#00aff0" fill-rule="evenodd" d="M23 14a18 18 0 1 0 0 36 18 18 0 1 0 0-36m0 10a8 8 0 1 1 0 16 8 8 0 1 1 0-16"/> <path fill="#0084c5" d="M26 33c5-16 12-19 24-19h11q-3 10-14 13h10q-4 9-17 10Q35 49 23 50q10-6 3-17"/> <circle cx="23" cy="32" r="4.3" fill="#00aff0"/><path fill="#00aff0" d="M21 34h4l1 7h-6z"/>',
         '<path fill="none" stroke="white" stroke-width="4.3" stroke-linecap="round" d="M51 25C49 14 42 9 32 9 18 9 11 18 11 32s7 23 21 23c11 0 19-6 19-14 0-9-9-13-19-12-6 0-10 3-10 8 0 4 4 7 9 7 7 0 10-5 10-13 0-8-4-12-10-12-4 0-7 2-9 5"/>',
-        '<path fill="#381f1f" d="M32 10C17 10 6 19 6 30c0 7 5 13 13 17l-3 10q-.4 2 2 1l12-8C46 51 58 42 58 30 58 19 47 10 32 10Z"/><text x="32" y="36" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="900" letter-spacing="-1" fill="#ffe500">TALK</text>'
+        '<path fill="#381f1f" d="M32 10C17 10 6 19 6 30c0 7 5 13 13 17l-3 10q-.4 2 2 1l12-8C46 51 58 42 58 30 58 19 47 10 32 10Z"/><text x="32" y="37" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="900" letter-spacing="-1" fill="#ffe500">깡톡</text>'
     ];
     const icon=node(parent,'i','','logo logo'+i);
     icon.setAttribute('aria-hidden','true');
@@ -427,7 +427,7 @@ function draw(){
     if(!d.enabled[app])return void node(root,'p','설정에서 앱을 켜 주세요.');
     const f=feed();
     const row=node(root,'div','','toolbar');
-    const brand=node(row,'b',apps[app]);
+    const brand=node(row,'b',app===0?'Kkangstagram':apps[app]);
     appLogo(brand,app);
     {
         const accounts=node(row,'div','','picker');
