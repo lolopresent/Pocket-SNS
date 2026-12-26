@@ -27,3 +27,25 @@
 #pocketSNS form{margin-top:12px}
 #pocketSNS label{margin:16px 0 6px;justify-content:space-between;flex-wrap:wrap}
 #pocketSNS textarea{width:100%;height:76px}
+#pocketSNS details{margin:14px 0;background:white;border-radius:14px;padding:12px}
+#pocketSNS summary{cursor:pointer;color:var(--accent);font-weight:700}
+#pocketSNS details textarea{height:110px;box-sizing:border-box;line-height:1.5}
+#pocketSNS details label:first-of-type textarea{height:200px}
+#pocketSNS{--paper:var(--SmartThemeBlurTintColor,#f6f5fa);--ink:var(--SmartThemeBodyColor,#222235);background:color-mix(in srgb,var(--paper) 97%,#777);backdrop-filter:blur(30px);border:1px solid #8885;border-radius:18px}
+#pocketSNS header{background:transparent;border-bottom:1px solid #8884;gap:10px}
+#pocketSNS header strong{color:inherit;font-size:18px}
+#pocketSNS :is(article:not(.talk),details,input,textarea,select){background:#8881;color:inherit;border:1px solid #8884}
+#pocketSNS option{background:Canvas;color:CanvasText}
+#pocketSNS :is(small,summary){color:inherit;opacity:.8}
+#pocketSNS button{background:#8882;color:inherit;border-radius:10px}
+#pocketSNS nav{border-bottom:1px solid #8884}
+#pocketSNS nav button{border-radius:0;background:none;color:inherit;border-bottom:3px solid transparent}
+#pocketSNS nav button.on{background:none;color:inherit;border-bottom-color:color-mix(in srgb,var(--accent),currentColor 40%)}
+#pocketSNS .initial{display:grid;place-items:center;flex:none;height:44px;width:44px;border-radius:50%;background:var(--accent);color:white;font-weight:700}
+#pocketSNS .talk{color:#202533}
+#pocketSNS .talk input{background:white}
+#pocketSNS .empty{display:block;text-align:center;margin:56px 0 12px;font-size:32px;opacity:.65}
+#pocketSNS section>p,#pocketSNS .empty+h3{text-align:center}
+#pocketSNS select{max-width:100%}
+#pocketSNS button:hover{filter:brightness(1.12)}
+#pocketSNS h3{font-size:16px;margin:18px 0 8px}
