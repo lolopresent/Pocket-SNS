@@ -2,9 +2,9 @@ import { saveBase64AsFile } from '../../../utils.js';
 
 const ctx = () => SillyTavern.getContext();
 const key = 'pocketSNS';
-const apps = ['인스타','트위터','온리팬스','스레드','카톡'];
+const apps = ['픽스타','트윗터','온리픽','스레디','코코톡'];
 const themes = ['#cf376e','#167dcc','#008acc','#363447','#806000'];
-const roles = ['Instagram: polished visual diary','Twitter: candid short tweet','OnlyFans: subscriber-only creative photo update','Threads: conversational anecdote or question','KakaoTalk: private chat with an NPC friend. Write alternating lines with speaker names'];
+const roles = ['Instagram: polished visual diary','Twitter: candid short tweet','OnlyFans: subscriber-only creative photo update','Threads: conversational anecdote or question','Messenger: one private conversation with one NPC friend. Prefix each line with SELF: for the account owner or the same Korean contact name and colon for the friend. Use newlines, no narration or timestamps.'];
 const panel = document.createElement('dialog');
 panel.id = 'pocketSNS';
 let app = 0, alt = 0, settings = false, busy = false, status = '', epoch = 0;
@@ -158,6 +158,54 @@ function avatar(parent,f){
     if(f.avatar)picture(circle,f.avatar,'프로필');
     else circle.textContent=Array.from(f.name.replace(/^@/,''))[0]||'•';
 }
+function splitLine(value){
+    const m=value.trim().match(/^(.{1,48}?)(?:\s*[:：]\s*|\s{2,})(.+)$/);
+    return m?[m[1].trim(),m[2].trim()]:['',value.trim()];
+}
+function account(f,who,slot=0){
+    const owner=who===ctx().name2;
+    const raw=owner?f.name:who;
+    const handle=raw?.match(/@([a-zA-Z0-9_.]{2,32})/)?.[1];
+    if(handle)return '@'+handle;
+    const id=who||'anonymous'+slot;
+    const book=data().identities??={};
+    const k=app+'|'+(owner?alt+'|owner':id);
+    if(!book[k]){
+        let n=app*73;
+        for(const c of k)n=(n*31+c.codePointAt(0))>>>0;
+        const stems=['peach','mint','dawn','plum','slow','soda','mellow','cloud','luna','blue','latte','olive'];
+        const ends=['room','notes','wave','day','film','zip','mood','log','pic','hour'];
+        const base=stems[(n+Math.floor(n/12))%12]+(app===1?'_':'.')+ends[Math.floor(n/12)%10];
+        let alias=base, suffix=1;
+        const used=new Set([...Object.values(book),...Object.values(data().feeds).map(x=>x.name?.split('@')[1])]);
+        while(used.has(alias))alias=base+(suffix++);
+        book[k]=alias;
+    }
+    return '@'+book[k];
+}
+function socialComment(card,f,c,i){
+    const [who,body]=splitLine(c);
+    const id=account(f,who,i);
+    const line=node(card,'div','','comment');
+    const icon=node(line,'span',id.slice(1,2).toUpperCase(),'mini');
+    icon.style.setProperty('--h',Array.from(id).reduce((n,x)=>(n*17+x.charCodeAt(0))%360,0));
+    const text=node(line,'div');
+    node(text,'strong',app===0?id.slice(1):id);
+    node(text,'span',body);
+}
+function conversation(card,p){
+    const lines=p.text.split(/\n/).filter(x=>x.trim()).map(splitLine);
+    const names=lines.map(x=>x[0]).filter(Boolean);
+    const owner=names.includes(ctx().name2)?ctx().name2:names.includes('SELF')?'SELF':names[0];
+    const friend=names.find(n=>n!==owner)||'친구';
+    const title=node(card,'div','','room');
+    node(title,'span',Array.from(friend)[0],'friend');
+    node(title,'strong',friend);
+    node(title,'small',new Date(p.time).toLocaleDateString('ko-KR',{month:'long',day:'numeric'}));
+    const copy=node(card,'div','','copy');
+    lines.forEach(([who,body],i)=>node(copy,'p',body,(who?who===owner:i%2===0)?'out':''));
+}
+
 function draw(){
     if(!panel.open)return;
     panel.replaceChildren();
@@ -177,47 +225,47 @@ function draw(){
     apps.forEach((name,i)=>{
         if(!d.enabled[i])return;
         const b=button(nav,'',()=>{app=i;alt=0;d.last=[app,alt];save();status='';draw();},app===i?'on':'');
-        node(b,'i',['◎','X','OF','@','•••'][i],'logo logo'+i).setAttribute('aria-hidden','true');
+        node(b,'i',['◎','t','OP','@','•••'][i],'logo logo'+i).setAttribute('aria-hidden','true');
         node(b,'span',name);
     });
     if(!d.enabled[app])return void node(root,'p','설정에서 앱을 켜 주세요.');
     const f=feed();
     const row=node(root,'div','','toolbar');
-    node(row,'b',['Instagram','X','OnlyFans','Threads','KakaoTalk'][app]);
+    node(row,'b',['Picsta','Twitt','OnlyPic','Thready','CocoTalk'][app]);
     if(app!==4){
         const accounts=node(row,'div','','picker');
         ['앞계','뒷계'].forEach((name,i)=>button(accounts,name,()=>{alt=i;d.last=[app,alt];save();status='';draw();},i===alt?'on':''));
     }
-    button(row,'＋ 새 글 받기',()=>run('post'),'primary');
+    button(row,app===4?'＋ 새 대화':'＋ 새 글 받기',()=>run('post'),'primary');
     if(status)node(root,'small',status,'status');
     if(!f.posts.length){
         const empty=node(root,'div','','empty');
         node(empty,'b',ctx().name2+'의 '+apps[app]);
-        node(empty,'p','새 글 받기를 눌러 첫 소식을 만나 보세요.');
+        node(empty,'p',app===4?'새 대화를 눌러 친구와 나눈 톡을 확인하세요.':'새 글 받기를 눌러 첫 소식을 만나 보세요.');
         return;
     }
-    const profile=node(root,'div','','profile');
-    avatar(profile,f);
-    const info=node(profile,'div');
-    node(info,'strong',f.name);
-    node(info,'small',f.bio);
-    if(d.image)button(profile,f.avatar?'다시 그리기':'프로필 생성',()=>run('avatar'),'ghost');
+    const id=app===4?'':account(f,ctx().name2);
+    if(app!==4){
+        const profile=node(root,'div','','profile');
+        avatar(profile,f);
+        const info=node(profile,'div');
+        const nick=f.name.split('@')[0].trim();
+        if(nick && !nick.includes(ctx().name2) && app!==0)node(info,'b',nick);
+        node(info,'strong',app===0?id.slice(1):id,'handle');
+        node(info,'small',f.bio);
+        if(d.image)button(profile,f.avatar?'다시 그리기':'프로필 생성',()=>run('avatar'),'ghost');
+    }
     for(const p of f.posts){
         const card=node(root,'article');
-        const head=node(card,'div','','byline');
-        if(app!==4){
+        if(app===4)conversation(card,p);
+        else{
+            const head=node(card,'div','','byline');
             avatar(head,f);
-            node(head,'strong',f.name.split(' @')[0]);
-        }
-        node(head,'small',new Date(p.time).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}));
-        if(app===2)node(card,'small','◆  구독자 전용','badge');
-        const copy=node(card,'div','','copy');
-        let first='';
-        for(const line of p.text.split(app===4?/\n/:/\n{3,}/)){
-            if(!line.trim())continue;
-            const speaker=line.match(/^([^:：]{1,32})[:：]/)?.[1]?.trim();
-            first ||= speaker;
-            const bubble=node(copy,'p',line,app===4 && (speaker?speaker===first:copy.children.length%2===0)?'out':'');
+            node(head,'strong',app===0?id.slice(1):id);
+            node(head,'small',new Date(p.time).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}));
+            if(app===2)node(card,'small','◆  구독자 전용','badge');
+            const copy=node(card,'div','','copy');
+            node(copy,'p',p.text);
         }
         if(d.image && p.path)picture(card,p.path,'게시물 사진');
         else if(d.image && (app===0||app===2))button(card,'사진 생성',()=>run('photo',p),'media');
@@ -227,10 +275,19 @@ function draw(){
         },p.liked?'liked':'');
         if(app!==4)button(actions,'댓글 '+p.comments.length,()=>input.focus());
         if(d.image && (p.path||![0,2].includes(app)))button(actions,p.path?'사진 재생성':'사진 생성',()=>run('photo',p));
-        button(actions,'글 재생성',()=>run('post',p));
-        if(app===4 && p.comments.length)node(card,'small','나와의 DM','divider');
-        for(const c of p.comments)node(card,'div',c,'comment'+(c.startsWith(ctx().name1+':')?' mine':''));
-        const form=node(card,'form');
+        button(actions,app===4?'대화 재생성':'글 재생성',()=>run('post',p));
+        let thread=card;
+        if(app===4){
+            thread=node(card,'details','','dm');
+            node(thread,'summary',ctx().name2+'에게 DM 보내기');
+            thread.open=!!p.comments.length;
+        }
+        p.comments.forEach((c,i)=>{
+            if(app!==4)return socialComment(card,f,c,i);
+            const [who,body]=splitLine(c);
+            node(thread,'div',body,'comment'+(who===ctx().name1?' mine':''));
+        });
+        const form=node(thread,'form');
         const input=node(form,'input');
         input.placeholder=app===4?'별도 DM 보내기':app===1||app===3?'답글 남기기':'댓글 남기기';input.maxLength=240;input.disabled=busy;
         const send=button(form,'전송',null);send.type='submit';
@@ -261,20 +318,20 @@ async function run(kind,p){
         if(kind==='post'||kind==='reply'){
             const integrated=d.image && !d.split;
             const task=kind==='reply'?
-                'Respond as the character to the last user message in one short Korean line. Return only JSON {"reply":"..."}. Context: '+JSON.stringify([p.text,p.comments.slice(-4)]):
-                'Create one fresh in-character update. Return only JSON {"name":"nickname @handle","bio":"short bio","text":"post or chat",'+(integrated?'"tags":"English image tags",':'')+'"comments":["NPC: comment"]}. Use Korean except image tags and handle. For KakaoTalk use no comments. Avoid repeating: '+JSON.stringify(f.posts.slice(0,3).map(x=>x.text));
+                'Respond as the character to the last user message in one short Korean line without any name prefix. Return only JSON {"reply":"..."}. Context: '+JSON.stringify([p.text,p.comments.slice(-4)]):
+                'Create one fresh in-character update. Return only JSON {"name":"nickname @handle","bio":"short bio","text":"post or chat",'+(integrated?'"tags":"English image tags",':'')+'"comments":["NPC: comment"]}. Use Korean except image tags and handle. Invent a distinctive pseudonym and unique ASCII @handle, never a real name. For each comment use the consistent character name before a colon as internal identity only. For messenger use no comments. Avoid repeating: '+JSON.stringify(f.posts.slice(0,3).map(x=>x.text));
             const raw=await requestText({quietPrompt:'Simulate fictional social media for '+ctx().name2+'. '+roles[app]+'. '+(alt?'Secret alternate account, candid voice. ':'Main account. ')+task+(kind==='post' && integrated?'\nFor the tags field only:\n'+guidance(d):''),responseLength:850});
             if(!current())return;
             const obj=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1));
             if(kind==='reply'){
                 if(!clean(obj.reply))throw SyntaxError();
-                const reply=ctx().name2+': '+clean(obj.reply);
+                const reply=ctx().name2+': '+clean(obj.reply).replace(/^([^:：]{1,32})[:：]\s*/, (all,n)=>n===ctx().name2||n==='SELF'?'':all);
                 p.comments.push(reply);record(reply);save();return;
             }
             if(!clean(obj.text))throw SyntaxError();
             f.name ||= clean(obj.name,60)||ctx().name2;
             f.bio ||= clean(obj.bio,100);
-            const item={text:clean(obj.text,1200),tags:integrated?clean(obj.tags,1200):'',likes:Math.floor(Math.random()*(alt?40:500)),liked:false,time:Date.now(),comments:Array.isArray(obj.comments)?obj.comments.slice(0,4).map(x=>clean(x,160)).filter(Boolean):[]};
+            const item={text:clean(obj.text,1200),tags:integrated?clean(obj.tags,1200):'',likes:Math.floor(Math.random()*(alt?40:500)),liked:false,time:Date.now(),comments:app!==4 && Array.isArray(obj.comments)?obj.comments.slice(0,4).map(x=>clean(x,160)).filter(Boolean):[]};
             if(p)f.posts[f.posts.indexOf(p)]=item;
             else f.posts.unshift(item);
             f.posts.length=Math.min(20,f.posts.length);
