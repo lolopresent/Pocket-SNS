@@ -38,10 +38,6 @@
 #pocketSNS nav{justify-content:space-evenly;padding:10px 7px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--wash);gap:2px}
 #pocketSNS nav button{display:grid;justify-items:center;gap:5px;flex:1;color:var(--sub);font-size:11px;padding:5px 2px}
 #pocketSNS nav .on{background:var(--tile);box-shadow:0 1px 5px #0001;color:var(--fg)}
-#pocketSNS .logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font:700 20px/1 Arial,sans-serif;background:#101115;color:white}
-#pocketSNS .logo0{background:linear-gradient(35deg,#ffba39,#ef2159,#6743d7);font-size:25px}
-#pocketSNS .logo2{background:#00a5e3;font-size:14px;font-style:italic}
-#pocketSNS .logo4{background:#ffe139;color:#34271f;font-size:13px}
 #pocketSNS .settings{padding-top:4px}
 #pocketSNS h3{font-size:16px;margin:20px 0 8px}
 #pocketSNS label{justify-content:space-between;flex-wrap:wrap;padding:11px;background:var(--tile);border-radius:15px;margin:8px 0;font-weight:600}
@@ -86,8 +82,6 @@
 #pocketSNS .room strong{font-size:17px}
 #pocketSNS .room small{margin-left:auto}
 #pocketSNS .friend{width:38px;height:38px;border-radius:15px;background:linear-gradient(145deg,#ffd8ce,#e5c3f9);color:#663967}
-#pocketSNS .logo1{background:#248de1;font:italic bold 25px Georgia}
-#pocketSNS .logo2{background:linear-gradient(135deg,#f34b76,#781635)}
 #pocketSNS[data-app="2"] .toolbar b,#pocketSNS[data-app="2"] .badge{color:#aa204b}
 #pocketSNS[data-theme="dark"][data-app="2"] :is(.toolbar b,.badge){color:#ff95af}
 #pocketSNS[data-app="2"] .media{background:radial-gradient(ellipse at 12% 100%,#e94465,transparent 59%),linear-gradient(120deg,#4a102b,#812440,#220e22);color:white;letter-spacing:1px}
@@ -128,3 +122,13 @@
 #pocketSNS .group{border-radius:14px}
 #pocketSNS .personRow b{overflow:hidden;text-overflow:ellipsis}
 #pocketSNS .toolbar b{white-space:nowrap}@media(max-width:355px){#pocketSNS nav{padding-inline:2px}#pocketSNS nav button{font-size:10px}#pocketSNS .toolbar{gap:3px}#pocketSNS .toolbar .primary{padding-inline:7px}}
+#pocketSNS .logo{display:block;width:32px;height:32px;border-radius:26%;overflow:hidden;background:#070708;box-shadow:inset 0 0 0 1px #8882,0 2px 5px #12183514;flex:none}
+#pocketSNS .logo svg{display:block}
+#pocketSNS .logo0{background:radial-gradient(circle at 24% 104%,#ffdf62 3%,#ff7627 26%,#f52257 44%,#ce1497 63%,#6940d5 86%,#455ee0)}
+#pocketSNS .logo1{background:#1da1f2}
+#pocketSNS .logo2{background:#fff}
+#pocketSNS .logo4{background:#ffe500}
+#pocketSNS .toolbar b{display:flex;align-items:center;gap:6px}
+#pocketSNS .toolbar .logo{order:-1;width:24px;height:24px}
+#pocketSNS[data-app="2"] .toolbar b{color:var(--blue)}
+@media(max-width:379px){#pocketSNS .toolbar .logo{display:none}}
