@@ -181,3 +181,6 @@
 #pocketSNS .gallery img{display:block;width:100%;height:100%;object-fit:cover}
 #pocketSNS .gallery small{grid-column:1/-1}
 #pocketSNS .tools a{color:var(--blue);margin-left:auto;white-space:nowrap}
+#pocketSNS .exclusive{background:#c52d6218;color:#ab204e;border:1px solid #cf376e45}
+#pocketSNS[data-theme=dark] .exclusive{color:#ff9bbd}
+#pocketSNS .viewer .primary:disabled{opacity:.4}

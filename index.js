@@ -322,6 +322,70 @@ function gallery(path='',post=null){
     show(path);view.showModal();
 }
 
+const onlySets={
+    male:'1boy, solo, mature male, explicit, nsfw, nude, seductive pose, bedroom eyes, sweaty skin, dim lighting, soft shadows, realistic shading, high quality, detailed skin texture',
+    female:'1girl, solo, mature female, explicit, nsfw, nude, full body, seductive pose, bedroom eyes, sweaty skin, dim lighting, soft shadows, realistic shading, high quality, detailed skin texture',
+    couple:'1boy, 1girl, couple, mature, explicit, nsfw, sex, vaginal, penis, pussy, cum, sweaty skin, dim lighting, realistic shading, high quality',
+    bedroom:'bedroom, bed, messy sheets, soft lamp light',
+    shower:'shower, wet skin, water droplets, steam, wet hair',
+    office:'office, desk, semi-clothed, clothes pulled aside',
+    car:'car interior, semi-clothed, clothes pulled aside',
+    negative:'clothed, cute, cheerful, bright lighting, bishounen, low quality, bad anatomy, extra limbs, deformed, child, loli, shota'
+};
+const onlyLabels={male:'남성',female:'여성',couple:'커플',bedroom:'침실',shower:'샤워·욕실',office:'사무실',car:'차량',negative:'네거티브'};
+function onlySettings(root,d){
+    const box=node(root,'details');
+    node(box,'summary','온리깡스 전용 태그');
+    box.ontoggle=()=>{
+        if(!box.open||box.childElementCount>1)return;
+        node(box,'small','온리깡스 글에서 전용 그림을 선택할 때만 적용해요. 자동 생성과 프사는 기존 설정을 사용해요.');
+        for(const [k,title] of Object.entries(onlyLabels)){
+            const line=node(box,'label',title);
+            const t=node(line,'textarea');
+            t.value=d.onlyTags?.[k]??onlySets[k];t.maxLength=1500;
+            t.onchange=()=>{(d.onlyTags??={})[k]=t.value.trim();save();};
+            const reset=button(line,'복원',()=>{t.value=onlySets[k];t.onchange();});
+            line.insertBefore(reset,t);
+        }
+    };
+}
+function onlyDialog(post){
+    const d=data(), prefs=d.onlyChoice?.[alt]||{};
+    const view=node(panel,'dialog','','viewer');
+    view.onclose=()=>view.remove();
+    const top=node(view,'header');
+    node(top,'strong',alt?'온리깡스 · 뒷계':'온리깡스 · 앞계');
+    button(top,'닫기',()=>view.close());
+    function choose(title,keys,initial){
+        const s=node(node(view,'label',title),'select');
+        for(const k of keys)s.add(new Option(onlyLabels[k]||'게시글에 맞게',k));
+        s.value=initial;
+        return s;
+    }
+    const type=choose('인물',['male','female','couple'],prefs.type||'female');
+    const place=choose('장소',['','bedroom','shower','office','car'],prefs.place||'');
+    node(view,'small','비실사 일러스트 전용 · 기존 그림체 및 외형 태그에 추가돼요. NovelAI 비용이 발생할 수 있어요.');
+    const label=node(view,'label','등장인물 모두 성인인 가상 캐릭터예요');
+    const check=node(label,'input');check.type='checkbox';
+    const go=button(view,'전용 태그로 생성',()=>{
+        if(!check.checked||app!==2||d!==data())return;
+        const choice={type:type.value,place:place.value};
+        (d.onlyChoice??={})[alt]=choice;save();view.close();
+        run('photo',post,null,true,choice);
+    },'primary');
+    go.disabled=true;check.onchange=()=>{go.disabled=!check.checked;};
+    view.showModal();
+}
+function onlyPayload(d,choice,base,artist,tags,negative){
+    const field=k=>d.onlyTags?.[k]??onlySets[k];
+    const scene=tags.split(',').filter(x=>!/(?:\b(?:solo|couple|full body|clothed|dress|shirt|suit|jacket|coat|skirt|pants|sweater|cardigan|uniform|wearing|male|female)\b|\d+\s*(?:girl|boy))/i.test(x))
+        .filter(x=>!choice.place||!/bedroom|office|car interior|shower|bathroom|outdoor|cafe|street|beach/i.test(x)).join(',');
+    const positive=['2d anime illustration, cel shading, fictional adults',choice.type==='couple'?'mature male, mature female':'',base,artist,fixed(d),field(choice.type),choice.place&&field(choice.place),scene].filter(Boolean).join(', ');
+    if(/photorealis|photo.real|hyperrealis|live.action|real person|underage|\b(?:child|teen|minor|loli|shota|schoolgirl|schoolboy)\b/i.test(positive))throw Error('성인 가상 인물의 비실사 그림체만 선택해 주세요.');
+    const unique=t=>[...new Set(t.split(',').map(x=>x.trim()).filter(Boolean))].join(', ');
+    return {prompt:unique(positive),negative_prompt:unique([negative,field('negative'),'photorealistic, photograph, live action, underage, child, teen'].join(', '))};
+}
+
 function setting(d,k){return d.prompts?.[k] ?? defaults[k];}
 function guidance(d){
     return [setting(d,'common'),setting(d,'app'+app),app===4?'':setting(d,alt?'private':'main'),
@@ -436,6 +500,7 @@ function options(root,d){
     t.placeholder='black hair, green eyes'; t.value=fixed(d);t.maxLength=500;t.disabled=busy;
     t.oninput=()=>{if(person()===ctx().name2)d.tags=t.value;else entry().tags=t.value;save();};
     promptOptions(root,d);
+    onlySettings(root,d);
     node(root,'small','실리태번 API 연결에서 NovelAI 키를 저장하세요. 사진 생성 시 외형과 장면 태그가 NovelAI로 전송돼요.');
     };
 }
@@ -637,6 +702,7 @@ function renderCard(root,p,f,id,d){
         if(d.image && (p.path||![0,2].includes(app)))button(actions,p.path?'사진 재생성':'사진 생성',()=>run('photo',p));
         button(actions,'글 재생성',()=>run('post',p));
 
+        if(app===2 && d.image)button(card,'온리깡스 전용 그림',()=>onlyDialog(p),'exclusive');
         const start=Math.max(0,p.comments.length-4);
         if(start){
             button(card,'이전 댓글 '+start+'개 보기',e=>{
@@ -669,15 +735,18 @@ function picture(parent,path,altText,open=true,post=null){
     }
     return img;
 }
-async function photo(tags,d,square=false){
+async function photo(tags,d,square=false,choice=null){
     const style=selected(d);
     const base=style?style.base:setting(d,'base'), artist=style?style.artist:setting(d,'artist');
+    const negative=style?.negative||setting(d,'negative');
+    const payload=choice && app===2 && !square?onlyPayload(d,choice,base,artist,tags,negative):
+        {prompt:[base,artist,fixed(d),tags].filter(Boolean).join(', '),negative_prompt:negative};
     const res=await fetch('/api/novelai/generate-image',{method:'POST',headers:ctx().getRequestHeaders(),
-        body:JSON.stringify({prompt:[base,artist,fixed(d),tags].filter(Boolean).join(', '),negative_prompt:style?.negative||setting(d,'negative'),model:'nai-diffusion-4-5-full',sampler:'k_euler_ancestral',scheduler:'karras',width:square?768:832,height:square?768:1216,steps:23,scale:5,upscale_ratio:1})});
+        body:JSON.stringify({...payload,model:'nai-diffusion-4-5-full',sampler:'k_euler_ancestral',scheduler:'karras',width:square?768:832,height:square?768:1216,steps:23,scale:5,upscale_ratio:1})});
     if(!res.ok)throw Error('NovelAI 오류 '+res.status+' · 키, 잔액과 모델을 확인해 주세요.');
     return await saveBase64AsFile(await res.text(),'PocketSNS','sns_'+Date.now(),'png');
 }
-async function run(kind,p,preview=null,reuse=false){
+async function run(kind,p,preview=null,reuse=false,choice=null){
     if(busy || !valid())return;
     if(ctx().isGenerating()){status='채팅 답변이 끝난 뒤 다시 눌러 주세요.';progress();return;}
     const stamp=epoch, id=valid(), current=()=>epoch===stamp && valid()===id;
@@ -786,7 +855,7 @@ async function run(kind,p,preview=null,reuse=false){
             source.tags=tags;save();
         }
         status='사진 생성 중…';progress();
-        const path=await photo(tags,d);
+        const path=await photo(tags,d,false,choice);
         if(!current())return;
         if(p.path && !d.photos?.some(x=>x.path===p.path))rememberPhoto(d,p.path,person());
         rememberPhoto(d,path,[person(),selected(d)?.name].filter(Boolean).join(' · '));
