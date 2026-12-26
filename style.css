@@ -86,6 +86,10 @@
 #pocketSNS .room strong{font-size:17px}
 #pocketSNS .room small{margin-left:auto}
 #pocketSNS .friend{width:38px;height:38px;border-radius:15px;background:linear-gradient(145deg,#ffd8ce,#e5c3f9);color:#663967}
-#pocketSNS .dm{border-top:1px solid var(--line)}
-#pocketSNS .dm summary{list-style:none;background:var(--tile);padding:10px 15px;border-radius:22px;text-align:center}
 #pocketSNS .logo1{background:#248de1;font:italic bold 25px Georgia}
+#pocketSNS .logo2{background:linear-gradient(135deg,#f34b76,#781635)}
+#pocketSNS[data-app="2"] .toolbar b,#pocketSNS[data-app="2"] .badge{color:#aa204b}
+#pocketSNS[data-theme="dark"][data-app="2"] :is(.toolbar b,.badge){color:#ff95af}
+#pocketSNS[data-app="2"] .media{background:radial-gradient(ellipse at 12% 100%,#e94465,transparent 59%),linear-gradient(120deg,#4a102b,#812440,#220e22);color:white;letter-spacing:1px}
+#pocketSNS[data-app="2"] .media:before{content:'ONLYPIC   /   AFTER HOURS';font-size:11px;letter-spacing:3px;margin-bottom:12px}
+#pocketSNS[data-app="2"] article{background:linear-gradient(145deg,#ef456014,transparent),var(--tile);border:1px solid #d64f752b}

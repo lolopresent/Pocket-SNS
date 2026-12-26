@@ -3,8 +3,8 @@ import { saveBase64AsFile } from '../../../utils.js';
 const ctx = () => SillyTavern.getContext();
 const key = 'pocketSNS';
 const apps = ['픽스타','트윗터','온리픽','스레디','코코톡'];
-const themes = ['#cf376e','#167dcc','#008acc','#363447','#806000'];
-const roles = ['Instagram: polished visual diary','Twitter: candid short tweet','OnlyFans: subscriber-only creative photo update','Threads: conversational anecdote or question','Messenger: one private conversation with one NPC friend. Prefix each line with SELF: for the account owner or the same Korean contact name and colon for the friend. Use newlines, no narration or timestamps.'];
+const themes = ['#cf376e','#167dcc','#ae2559','#363447','#806000'];
+const roles = ['Instagram: polished visual diary','Twitter: candid short tweet','OnlyPic: write an exclusive Korean subscriber caption in character. For clearly adult characters use a bold flirtatious fashion editorial voice. Tease one concrete detail and ask a playful question. Main account: a subtle public teaser. Private account: intimate after-hours banter with subscribers. Avoid generic promos. For minors or uncertain ages keep everything nonsexual and focus on fashion.','Threads: conversational anecdote or question','Messenger: one private conversation with one NPC friend. Prefix each line with SELF: for the account owner or the same Korean contact name and colon for the friend. Use newlines, no narration or timestamps.'];
 const panel = document.createElement('dialog');
 panel.id = 'pocketSNS';
 let app = 0, alt = 0, settings = false, busy = false, status = '', epoch = 0;
@@ -51,7 +51,7 @@ const defaults = {
     private: 'Show a candid personal moment, natural expression and less polished framing.',
     app0: 'Compose a curated lifestyle photograph with balanced colors, flattering light and intentional framing.',
     app1: 'Capture an immediate snapshot of a hobby, everyday detail or spontaneous reaction.',
-    app2: 'Plan a subscriber-exclusive themed editorial shoot with coordinated styling, pose and lighting.',
+    app2: 'For a clearly adult character, create a dramatic after-hours fashion editorial. Choose a fitted satin evening dress or tailored suit, confident over-the-shoulder gaze, cherry-red rim light, deep shadows and cinematic framing. Keep subjects clothed. For minors or uncertain ages use only age-appropriate nonsexual everyday styling.',
     app3: 'Illustrate one concrete detail from the anecdote in a natural documentary shot.',
     app4: 'Show what the sender wants a friend to see right now, using a handheld selfie or point-of-view shot.',
     negative: 'low quality, blurry, text, watermark',
@@ -263,7 +263,7 @@ function draw(){
             avatar(head,f);
             node(head,'strong',app===0?id.slice(1):id);
             node(head,'small',new Date(p.time).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}));
-            if(app===2)node(card,'small','◆  구독자 전용','badge');
+            if(app===2)node(card,'small',alt?'◆  구독자 전용':'◇  공개 미리보기','badge');
             const copy=node(card,'div','','copy');
             node(copy,'p',p.text);
         }
@@ -276,20 +276,11 @@ function draw(){
         if(app!==4)button(actions,'댓글 '+p.comments.length,()=>input.focus());
         if(d.image && (p.path||![0,2].includes(app)))button(actions,p.path?'사진 재생성':'사진 생성',()=>run('photo',p));
         button(actions,app===4?'대화 재생성':'글 재생성',()=>run('post',p));
-        let thread=card;
-        if(app===4){
-            thread=node(card,'details','','dm');
-            node(thread,'summary',ctx().name2+'에게 DM 보내기');
-            thread.open=!!p.comments.length;
-        }
-        p.comments.forEach((c,i)=>{
-            if(app!==4)return socialComment(card,f,c,i);
-            const [who,body]=splitLine(c);
-            node(thread,'div',body,'comment'+(who===ctx().name1?' mine':''));
-        });
-        const form=node(thread,'form');
+        if(app===4)continue;
+        p.comments.forEach((c,i)=>socialComment(card,f,c,i));
+        const form=node(card,'form');
         const input=node(form,'input');
-        input.placeholder=app===4?'별도 DM 보내기':app===1||app===3?'답글 남기기':'댓글 남기기';input.maxLength=240;input.disabled=busy;
+        input.placeholder=app===1||app===3?'답글 남기기':'댓글 남기기';input.maxLength=240;input.disabled=busy;
         const send=button(form,'전송',null);send.type='submit';
         form.onsubmit=e=>{e.preventDefault();if(input.value.trim()&&!busy){
             const msg=ctx().name1+': '+input.value.trim();
