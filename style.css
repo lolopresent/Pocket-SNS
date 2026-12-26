@@ -1,51 +1,77 @@
-#pocketSNS{--ink:#222235;--paper:#f6f5fa;box-sizing:border-box;width:min(96vw,460px);max-width:96vw;height:min(88dvh,790px);max-height:94dvh;margin:auto;padding:0;border:0;border-radius:22px;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif;word-break:break-word;box-shadow:0 20px 90px #13112055}
-#pocketSNS::backdrop{background:#11132394}
+#pocketSNS{--fg:#171a26;--sub:#545d70;--glass:#f7f9ffd9;--line:#31436822;--tile:#ffffffb0;--wash:#53638c13;--blue:#0864cb;--bubble:white;color-scheme:light;color:var(--fg);background:radial-gradient(ellipse at 0 0,#b8ccff44,transparent 52%),var(--glass);backdrop-filter:blur(34px) saturate(165%);-webkit-backdrop-filter:blur(34px) saturate(165%);border:1px solid #ffffff77;border-radius:26px;box-shadow:0 24px 90px #080d2844,inset 0 1px #ffffff52;padding:0;margin:auto;width:min(96vw,490px);height:min(92dvh,870px);max-width:96vw;max-height:94dvh;font:14px/1.55 -apple-system,BlinkMacSystemFont,'Noto Sans CJK KR',sans-serif;letter-spacing:-.25px;overflow:hidden;overflow-wrap:anywhere}
+#pocketSNS[data-theme=dark]{color-scheme:dark;--fg:#f6f7ff;--sub:#bbc1d3;--glass:#121522e6;--line:#cad7ff26;--tile:#ffffff0c;--wash:#abbaff18;--blue:#87c6ff;--bubble:#383f50;border-color:#ffffff35}
+#pocketSNS::backdrop{background:#10163052;backdrop-filter:blur(4px)}
 #pocketSNS[open]{display:flex;flex-direction:column}
-#pocketSNS :is(header,nav,.row,.profile,form,label){display:flex;align-items:center;gap:6px}
-#pocketSNS header{padding:14px;background:white}
-#pocketSNS header strong{font-size:20px;letter-spacing:-.8px;margin-right:auto;color:var(--accent)}
-#pocketSNS section{padding:14px;overflow:auto;overscroll-behavior:contain}
-#pocketSNS nav{margin-bottom:12px;gap:3px}
-#pocketSNS nav button{flex:1;padding:8px 0;font-size:13px}
-#pocketSNS button{background:#e9e8f0;color:#363446;border:0;border-radius:12px;padding:8px 10px;min-height:36px;font:600 13px system-ui;cursor:pointer;white-space:nowrap}
-#pocketSNS button:disabled{opacity:.6}
-#pocketSNS button:is(.on,.primary){background:var(--accent);color:white}
-#pocketSNS .primary,#pocketSNS .profile button{margin-left:auto}
-#pocketSNS .row{flex-wrap:wrap;margin:9px 0}
-#pocketSNS article{background:white;border-radius:18px;padding:16px;margin:12px 0}
-#pocketSNS small{display:block;color:#605f70;font-size:12px}
-#pocketSNS .profile{margin:18px 0 10px;gap:10px}
-#pocketSNS img{display:block;width:100%;border-radius:12px}
-#pocketSNS .profile img{width:46px;height:46px;border-radius:50%;object-fit:cover}
-#pocketSNS p{white-space:pre-wrap;margin:10px 0}
-#pocketSNS .talk{background:#cddfed}
-#pocketSNS .talk p{background:#fff;padding:8px 11px;border-radius:3px 14px 14px;width:fit-content;max-width:88%}
-#pocketSNS .talk p:nth-of-type(even){background:#ffeb82;margin-left:auto;border-radius:14px 3px 14px 14px}
-#pocketSNS .comment{font-size:14px;padding:5px 0}
-#pocketSNS :is(input,select,textarea){min-width:0;background:white;color:var(--ink);font:14px system-ui;padding:9px;border:1px solid #d9d7e1;border-radius:10px}
-#pocketSNS input{flex:1}
-#pocketSNS form{margin-top:12px}
-#pocketSNS label{margin:16px 0 6px;justify-content:space-between;flex-wrap:wrap}
-#pocketSNS textarea{width:100%;height:76px}
-#pocketSNS details{margin:14px 0;background:white;border-radius:14px;padding:12px}
-#pocketSNS summary{cursor:pointer;color:var(--accent);font-weight:700}
-#pocketSNS details textarea{height:110px;box-sizing:border-box;line-height:1.5}
-#pocketSNS details label:first-of-type textarea{height:200px}
-#pocketSNS{--paper:var(--SmartThemeBlurTintColor,#f6f5fa);--ink:var(--SmartThemeBodyColor,#222235);background:color-mix(in srgb,var(--paper) 97%,#777);backdrop-filter:blur(30px);border:1px solid #8885;border-radius:18px}
-#pocketSNS header{background:transparent;border-bottom:1px solid #8884;gap:10px}
-#pocketSNS header strong{color:inherit;font-size:18px}
-#pocketSNS :is(article:not(.talk),details,input,textarea,select){background:#8881;color:inherit;border:1px solid #8884}
+#pocketSNS,#pocketSNS *{box-sizing:border-box;text-shadow:none}
+#pocketSNS :is(header,.toolbar,.picker,.profile,.byline,.actions,form,nav,.row,label){display:flex;align-items:center;gap:8px}
+#pocketSNS button{cursor:pointer;color:inherit;line-height:1.3;font-family:inherit;font-size:12px;font-weight:600;white-space:nowrap;padding:7px;border:0;border-radius:12px;background:transparent;min-height:32px}
+#pocketSNS button:hover{background-color:var(--wash)}
+#pocketSNS button:disabled{opacity:.55}
+#pocketSNS header{padding:13px 15px;border-bottom:1px solid var(--line);gap:7px}
+#pocketSNS header strong{margin-right:auto;letter-spacing:-.6px;white-space:nowrap}
+#pocketSNS .close{background:#ff625b;border:1px solid #bd211b44;color:#611711;width:19px;height:19px;min-height:0;line-height:16px;padding:0;font-size:15px;border-radius:50%}
+#pocketSNS .picker{background:var(--wash);border:1px solid var(--line);padding:2px;border-radius:12px;gap:1px}
+#pocketSNS .picker button{padding:5px 8px;min-height:27px;font-size:11px;border-radius:9px;color:var(--sub)}
+#pocketSNS .picker :is([aria-pressed=true],.on){background:var(--bubble);color:var(--fg);box-shadow:0 1px 4px #0002}
+#pocketSNS :is(.prefs,.ghost,form button,summary){color:var(--blue)}
+#pocketSNS section{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px 20px;scrollbar-width:thin}
+#pocketSNS .toolbar{justify-content:space-between;margin:17px 0}
+#pocketSNS .toolbar b{font-size:21px;letter-spacing:-1px}
+#pocketSNS :is(.primary,.row .on){background:var(--brand);color:white;padding:8px 12px;border-radius:18px}
+#pocketSNS small{display:block;color:var(--sub);font-size:12px}
+#pocketSNS .profile{gap:12px;padding:6px 0 18px}
+#pocketSNS .ghost{margin-left:auto;border:1px solid var(--line)}
+#pocketSNS .avatar{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#b3a2ff,var(--brand));color:white;font-weight:700;font-size:18px;overflow:hidden}
+#pocketSNS .avatar img{width:100%;height:100%;object-fit:cover}
+#pocketSNS article{display:flex;flex-direction:column;padding:16px 0;gap:10px;border-top:1px solid var(--line)}
+#pocketSNS .byline .avatar{width:31px;height:31px;font-size:13px}
+#pocketSNS .byline small{margin-left:auto}
+#pocketSNS p{white-space:pre-wrap;margin:0;font-size:15px;line-height:1.65}
+#pocketSNS article>img{width:100%;border-radius:15px}
+#pocketSNS .actions{gap:1px;justify-content:space-between;color:var(--sub)}
+#pocketSNS .actions .liked{color:#ec3973}
+#pocketSNS .comment{font-size:13px}
+#pocketSNS :is(form,select,textarea){background:var(--tile);border:1px solid var(--line);border-radius:18px;padding:3px 9px}
+#pocketSNS :is(input,select,textarea){max-width:100%;min-width:0;font:inherit;color:inherit}
+#pocketSNS input{background:transparent;border:none;flex:1;padding:5px}
+#pocketSNS input::placeholder{color:var(--sub)}
+#pocketSNS nav{justify-content:space-evenly;padding:10px 7px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--wash);gap:2px}
+#pocketSNS nav button{display:grid;justify-items:center;gap:5px;flex:1;color:var(--sub);font-size:11px;padding:5px 2px}
+#pocketSNS nav .on{background:var(--tile);box-shadow:0 1px 5px #0001;color:var(--fg)}
+#pocketSNS .logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font:700 20px/1 Arial,sans-serif;background:#101115;color:white}
+#pocketSNS .logo0{background:linear-gradient(35deg,#ffba39,#ef2159,#6743d7);font-size:25px}
+#pocketSNS .logo2{background:#00a5e3;font-size:14px;font-style:italic}
+#pocketSNS .logo4{background:#ffe139;color:#34271f;font-size:13px}
+#pocketSNS .settings{padding-top:4px}
+#pocketSNS h3{font-size:16px;margin:20px 0 8px}
+#pocketSNS label{justify-content:space-between;flex-wrap:wrap;padding:11px;background:var(--tile);border-radius:15px;margin:8px 0;font-weight:600}
+#pocketSNS :is(select,textarea){padding:9px;font-size:13px;font-weight:400;border-radius:10px}
 #pocketSNS option{background:Canvas;color:CanvasText}
-#pocketSNS :is(small,summary){color:inherit;opacity:.8}
-#pocketSNS button{background:#8882;color:inherit;border-radius:10px}
-#pocketSNS nav{border-bottom:1px solid #8884}
-#pocketSNS nav button{border-radius:0;background:none;color:inherit;border-bottom:3px solid transparent}
-#pocketSNS nav button.on{background:none;color:inherit;border-bottom-color:color-mix(in srgb,var(--accent),currentColor 40%)}
-#pocketSNS .initial{display:grid;place-items:center;flex:none;height:44px;width:44px;border-radius:50%;background:var(--accent);color:white;font-weight:700}
-#pocketSNS .talk{color:#202533}
-#pocketSNS .talk input{background:white}
-#pocketSNS .empty{display:block;text-align:center;margin:56px 0 12px;font-size:32px;opacity:.65}
-#pocketSNS section>p,#pocketSNS .empty+h3{text-align:center}
-#pocketSNS select{max-width:100%}
-#pocketSNS button:hover{filter:brightness(1.12)}
-#pocketSNS h3{font-size:16px;margin:18px 0 8px}
+#pocketSNS textarea{width:100%;height:80px;resize:vertical}
+#pocketSNS details textarea{height:125px}
+#pocketSNS details label:first-of-type textarea{height:210px}
+#pocketSNS summary{cursor:pointer;font-weight:bold;margin:16px 0}
+#pocketSNS .row{flex-wrap:wrap;gap:3px}
+#pocketSNS .row button:not(.on){background:var(--wash)}
+#pocketSNS .empty{text-align:center;margin:15vh auto;color:var(--sub)}
+#pocketSNS .empty b{font-size:21px;color:var(--fg)}
+#pocketSNS .media{background:linear-gradient(145deg,#ff908655,#cda1ed55 50%,#82abff66);min-height:145px;font-size:14px}
+#pocketSNS .media:before{content:'▧';display:block;font-size:32px}
+#pocketSNS[data-app="0"] .toolbar b{font:italic bold 23px Georgia,serif}
+#pocketSNS[data-app="0"] .profile .avatar{outline:3px solid #ef5079;outline-offset:2px;margin-left:4px}
+#pocketSNS[data-app="0"] .copy{order:2}
+#pocketSNS[data-app="0"] article>:is(form,.comment){order:3}
+#pocketSNS[data-app="1"] article,#pocketSNS[data-app="3"] article{padding-left:43px;position:relative}
+#pocketSNS:is([data-app="1"],[data-app="3"]) .byline{margin-left:-43px}
+#pocketSNS[data-app="1"] .profile{background:linear-gradient(110deg,#139ff533,#8c76e333);border-radius:18px;padding:18px 12px;margin-bottom:15px}
+#pocketSNS[data-app="2"] .toolbar b{color:var(--blue);font-style:italic}
+#pocketSNS[data-app="2"] article{background:var(--tile);border-radius:18px;padding:15px;margin-bottom:14px}
+#pocketSNS[data-app="2"] .media{background:linear-gradient(130deg,#00a6eb44,#41cccf33)}
+#pocketSNS .badge{color:var(--blue);font-weight:bold}
+#pocketSNS[data-app="3"] article:before{content:'';position:absolute;top:56px;bottom:18px;left:15px;border-left:2px solid var(--line)}
+#pocketSNS[data-app="3"] .comment{border-left:2px solid var(--line);padding-left:10px}
+#pocketSNS[data-app="4"] .feed{background:#74a2cb38}
+#pocketSNS[data-app="4"] .byline small,#pocketSNS .divider{margin:auto;padding:4px 12px;border-radius:18px;background:var(--wash)}
+#pocketSNS[data-app="4"] :is(p,.comment){padding:9px 13px;border-radius:3px 16px 16px;width:fit-content;max-width:85%;background:var(--bubble);margin-bottom:9px;font-size:14px}
+#pocketSNS[data-app="4"] :is(.out,.mine){margin-left:auto;background:#ffe54c;color:#271c11;border-radius:16px 3px 16px 16px}
+@media(max-width:380px){#pocketSNS header{padding:10px 8px;gap:4px}#pocketSNS .picker button{padding:5px}#pocketSNS section{padding-inline:10px}#pocketSNS .toolbar b{font-size:17px!important}#pocketSNS .actions button{padding:4px}#pocketSNS .actions{flex-wrap:wrap}}

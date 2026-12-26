@@ -3,7 +3,7 @@ import { saveBase64AsFile } from '../../../utils.js';
 const ctx = () => SillyTavern.getContext();
 const key = 'pocketSNS';
 const apps = ['인스타','트위터','온리팬스','스레드','카톡'];
-const themes = ['#a52661','#1262ab','#007488','#393445','#725409'];
+const themes = ['#cf376e','#167dcc','#008acc','#363447','#806000'];
 const roles = ['Instagram: polished visual diary','Twitter: candid short tweet','OnlyFans: subscriber-only creative photo update','Threads: conversational anecdote or question','KakaoTalk: private chat with an NPC friend. Write alternating lines with speaker names'];
 const panel = document.createElement('dialog');
 panel.id = 'pocketSNS';
@@ -138,56 +138,101 @@ function options(root,d){
     promptOptions(root,d);
     node(root,'small','실리태번 API 연결에서 NovelAI 키를 저장하세요. 사진 생성 시 외형과 장면 태그가 NovelAI로 전송돼요.');
 }
+const modeQuery=matchMedia('(prefers-color-scheme: dark)');
+let mode=localStorage.getItem('pocketSNS.appearance')||'auto';
+function paint(){
+    panel.dataset.theme=mode==='auto'?(modeQuery.matches?'dark':'light'):mode;
+    panel.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode)));
+}
+modeQuery.addEventListener('change',paint);
+function appearance(parent){
+    const picker=node(parent,'div','','picker');
+    for(const [id,label] of [['auto','자동'],['light','라이트'],['dark','다크']]){
+        const b=button(picker,label,()=>{mode=id;localStorage.setItem('pocketSNS.appearance',mode);paint();});
+        b.dataset.mode=id;
+    }
+    paint();
+}
+function avatar(parent,f){
+    const circle=node(parent,'div','','avatar');
+    if(f.avatar)picture(circle,f.avatar,'프로필');
+    else circle.textContent=Array.from(f.name.replace(/^@/,''))[0]||'•';
+}
 function draw(){
     if(!panel.open)return;
     panel.replaceChildren();
-    panel.style.setProperty('--accent',themes[app]);
+    panel.dataset.app=app;
+    panel.style.setProperty('--brand',themes[app]);
     const top=node(panel,'header');
-    node(top,'i','','fa-solid fa-camera');
+    const close=button(top,'×',()=>panel.close(),'close');
+    close.setAttribute('aria-label','닫기');
     node(top,'strong','Pocket SNS');
-    button(top,settings?'피드':'설정',()=>{settings=!settings;draw();});
-    button(top,'닫기',()=>panel.close(),'close');
-    const root=node(panel,'section');
+    appearance(top);
+    button(top,settings?'피드':'설정',()=>{settings=!settings;draw();},'prefs');
+    const root=node(panel,'section','',settings?'settings':'feed');
     if(!valid())return void node(root,'p','캐릭터와의 1:1 채팅을 먼저 열어 주세요.');
     const d=data();
     if(settings)return options(root,d);
-    const nav=node(root,'nav');
-    apps.forEach((name,i)=>{if(d.enabled[i]) button(nav,name,()=>{app=i;alt=0;d.last=[app,alt];save();status='';draw();},app===i?'on':'');});
+    const nav=node(panel,'nav');
+    apps.forEach((name,i)=>{
+        if(!d.enabled[i])return;
+        const b=button(nav,'',()=>{app=i;alt=0;d.last=[app,alt];save();status='';draw();},app===i?'on':'');
+        node(b,'i',['◎','X','OF','@','•••'][i],'logo logo'+i).setAttribute('aria-hidden','true');
+        node(b,'span',name);
+    });
     if(!d.enabled[app])return void node(root,'p','설정에서 앱을 켜 주세요.');
     const f=feed();
-    const row=node(root,'div','','row');
-    if(app!==4) ['앞계','뒷계'].forEach((name,i)=>button(row,name,()=>{alt=i;d.last=[app,alt];save();status='';draw();},i===alt?'on':''));
-    else node(row,'strong','친구와의 대화');
+    const row=node(root,'div','','toolbar');
+    node(row,'b',['Instagram','X','OnlyFans','Threads','KakaoTalk'][app]);
+    if(app!==4){
+        const accounts=node(row,'div','','picker');
+        ['앞계','뒷계'].forEach((name,i)=>button(accounts,name,()=>{alt=i;d.last=[app,alt];save();status='';draw();},i===alt?'on':''));
+    }
     button(row,'＋ 새 글 받기',()=>run('post'),'primary');
-    node(root,'small',status || '최근 대화를 바탕으로 만든 가상 SNS');
+    if(status)node(root,'small',status,'status');
     if(!f.posts.length){
-        node(root,'i','','fa-regular fa-images empty');
-        node(root,'h3',ctx().name2+'의 '+apps[app]);
-        node(root,'p','새 글 받기를 누르면 연결된 AI가 이 계정의 첫 소식을 만들어요.');
+        const empty=node(root,'div','','empty');
+        node(empty,'b',ctx().name2+'의 '+apps[app]);
+        node(empty,'p','새 글 받기를 눌러 첫 소식을 만나 보세요.');
         return;
     }
     const profile=node(root,'div','','profile');
-    if(f.avatar) picture(profile,f.avatar,'프로필');
-    else node(profile,'span',Array.from(f.name.replace(/^@/,''))[0]||'•','initial');
+    avatar(profile,f);
     const info=node(profile,'div');
     node(info,'strong',f.name);
     node(info,'small',f.bio);
-    if(d.image)button(profile,f.avatar?'다시 그리기':'프로필 생성',()=>run('avatar'));
+    if(d.image)button(profile,f.avatar?'다시 그리기':'프로필 생성',()=>run('avatar'),'ghost');
     for(const p of f.posts){
-        const card=node(root,'article','',app===4?'talk':'');
-        node(card,'small',new Date(p.time).toLocaleString('ko-KR'));
-        for(const line of p.text.split(app===4?/\n/:/\n{3,}/))node(card,'p',line);
+        const card=node(root,'article');
+        const head=node(card,'div','','byline');
+        if(app!==4){
+            avatar(head,f);
+            node(head,'strong',f.name.split(' @')[0]);
+        }
+        node(head,'small',new Date(p.time).toLocaleString('ko-KR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}));
+        if(app===2)node(card,'small','◆  구독자 전용','badge');
+        const copy=node(card,'div','','copy');
+        let first='';
+        for(const line of p.text.split(app===4?/\n/:/\n{3,}/)){
+            if(!line.trim())continue;
+            const speaker=line.match(/^([^:：]{1,32})[:：]/)?.[1]?.trim();
+            first ||= speaker;
+            const bubble=node(copy,'p',line,app===4 && (speaker?speaker===first:copy.children.length%2===0)?'out':'');
+        }
         if(d.image && p.path)picture(card,p.path,'게시물 사진');
-        const actions=node(card,'div','','row');
-        if(app!==4)button(actions,(p.liked?'♥ ':'♡ ')+(p.likes+Number(p.liked)),()=>{
+        else if(d.image && (app===0||app===2))button(card,'사진 생성',()=>run('photo',p),'media');
+        const actions=node(card,'div','','actions');
+        if(app!==4)button(actions,(p.liked?'♥ ':'♡ ')+(p.likes+Number(!!p.liked)),()=>{
             p.liked=!p.liked;record(ctx().name1+(p.liked?' liked ':' unliked ')+p.text,true);save();draw();
-        });
-        if(d.image)button(actions,p.path?'사진 재생성':'사진 생성',()=>run('photo',p));
+        },p.liked?'liked':'');
+        if(app!==4)button(actions,'댓글 '+p.comments.length,()=>input.focus());
+        if(d.image && (p.path||![0,2].includes(app)))button(actions,p.path?'사진 재생성':'사진 생성',()=>run('photo',p));
         button(actions,'글 재생성',()=>run('post',p));
-        for(const c of p.comments)node(card,'div',c,'comment');
+        if(app===4 && p.comments.length)node(card,'small','나와의 DM','divider');
+        for(const c of p.comments)node(card,'div',c,'comment'+(c.startsWith(ctx().name1+':')?' mine':''));
         const form=node(card,'form');
         const input=node(form,'input');
-        input.placeholder=app===4?'별도 DM 보내기':'댓글 남기기';input.maxLength=240;input.disabled=busy;
+        input.placeholder=app===4?'별도 DM 보내기':app===1||app===3?'답글 남기기':'댓글 남기기';input.maxLength=240;input.disabled=busy;
         const send=button(form,'전송',null);send.type='submit';
         form.onsubmit=e=>{e.preventDefault();if(input.value.trim()&&!busy){
             const msg=ctx().name1+': '+input.value.trim();
