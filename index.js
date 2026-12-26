@@ -2,9 +2,9 @@ import { saveBase64AsFile } from '../../../utils.js';
 
 const ctx = () => SillyTavern.getContext();
 const key = 'pocketSNS';
-const apps = ['픽스타','트윗터','온리픽','스레디','코코톡'];
+const apps = ['깡스타그램','깡버드','온리깡스','스레깡','깡톡'];
 const themes = ['#cf376e','#167dcc','#ae2559','#363447','#806000'];
-const roles = ['Instagram: polished visual diary','Twitter: candid short tweet','OnlyPic: write an exclusive Korean subscriber caption in character. For clearly adult characters use a bold flirtatious fashion editorial voice. Tease one concrete detail and ask a playful question. Main account: a subtle public teaser. Private account: intimate after-hours banter with subscribers. Avoid generic promos. For minors or uncertain ages keep everything nonsexual and focus on fashion.','Threads: conversational anecdote or question','Messenger: use one line per message. Prefix with SELF: for the account owner or a consistent contact name followed by a colon for each friend. No narration or timestamps.'];
+const roles = ['Instagram: polished visual diary','Twitter: candid short tweet','OnlyKkangs: write an exclusive Korean subscriber caption in character. For clearly adult characters use a bold flirtatious fashion editorial voice. Tease one concrete detail and ask a playful question. Main account: a subtle public teaser. Private account: intimate after-hours banter with subscribers. Avoid generic promos. For minors or uncertain ages keep everything nonsexual and focus on fashion.','Threads: conversational anecdote or question','Messenger: use one line per message. Prefix with SELF: for the account owner or a consistent contact name followed by a colon for each friend. No narration or timestamps.'];
 const panel = document.createElement('dialog');
 panel.id = 'pocketSNS';
 let app = 0, alt = 0, settings = false, busy = false, status = '', epoch = 0;
@@ -408,13 +408,13 @@ function draw(){
     apps.forEach((name,i)=>{
         if(!d.enabled[i])return;
         const b=button(nav,'',()=>{room=null;app=i;alt=0;d.last=[app,alt];save();status='';draw();},app===i?'on':'');
-        node(b,'i',['◎','t','OP','@','•••'][i],'logo logo'+i).setAttribute('aria-hidden','true');
+        node(b,'i',['◎','B','OK','@','•••'][i],'logo logo'+i).setAttribute('aria-hidden','true');
         node(b,'span',name);
     });
     if(!d.enabled[app])return void node(root,'p','설정에서 앱을 켜 주세요.');
     const f=feed();
     const row=node(root,'div','','toolbar');
-    node(row,'b',['Picsta','Twitt','OnlyPic','Thready','CocoTalk'][app]);
+    node(row,'b',apps[app]);
     {
         const accounts=node(row,'div','','picker');
         (app===4?['개인톡','단톡']:['앞계','뒷계']).forEach((name,i)=>button(accounts,name,()=>{room=null;alt=i;d.last=[app,alt];save();status='';draw();},i===alt?'on':''));
