@@ -427,7 +427,9 @@ function draw(){
     if(!d.enabled[app])return void node(root,'p','설정에서 앱을 켜 주세요.');
     const f=feed();
     const row=node(root,'div','','toolbar');
-    const brand=node(row,'b',app===0?'Kkangstagram':apps[app]);
+    const brand=node(row,'b','','wordmark');
+    const mark=node(brand,'span',['Kkangstagram','Kkangbird','Only','Threkkang','Kkang'][app]);
+    if(app===2||app===4)node(mark,'span',app===2?'Kkangs':'Talk');
     appLogo(brand,app);
     {
         const accounts=node(row,'div','','picker');
