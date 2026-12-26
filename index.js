@@ -117,7 +117,7 @@ async function portrait(d,current){
     if(!current())return;
     if(!clean(tags)||/[{}]/.test(tags))throw SyntaxError();
     const path=await photo('solo, close-up portrait, '+clean(tags),d,true);
-    if(current()){target.avatar=path;save();}
+    if(current()){target.avatar=path;rememberPhoto(d,path,person()+' · 프사');save();}
 }
 const members=new WeakMap();
 function rooms(d){
@@ -224,6 +224,104 @@ const defaults = {
     negative: 'low quality, blurry, text, watermark',
     base: '', artist: ''
 };
+const presets=()=>ctx().extensionSettings?.pocketSNSStyles||[];
+function selected(d){return presets().find(x=>x.id===d.styleId);}
+function stylePicker(parent,d,manage=false){
+    const row=node(parent,'div','','styles');
+    const select=node(row,'select');
+    select.setAttribute('aria-label','그림체 프리셋');
+    select.add(new Option('프리셋 없음 · 기존 태그',''));
+    for(const x of presets())select.add(new Option(x.name,x.id));
+    select.value=selected(d)?.id||'';
+    select.onchange=()=>{d.styleId=select.value;save();if(manage)styleSettings(parent,d);};
+    return row;
+}
+function styleSettings(box,d){
+    box.replaceChildren();
+    node(box,'strong','내 그림체');
+    const row=stylePicker(box,d,true);
+    const current=selected(d);
+    if(current)button(row,'편집',()=>edit(current));
+    button(row,'＋ 추가',()=>edit(null),'ghost');
+    function edit(item){
+        box.replaceChildren();
+        node(box,'strong',item?'그림체 편집':'새 그림체');
+        node(box,'small','이름과 원하는 태그만 입력하세요. 캐릭터 외형은 따로 유지돼요.');
+        const form=node(box,'div','','editor');
+        const inputs={};
+        for(const [k,title] of Object.entries({name:'이름',base:'베이스 태그',artist:'작가 태그',negative:'네거티브 태그'})){
+            const el=node(node(form,'label',title),k==='name'?'input':'textarea');
+            el.value=item?.[k]||'';
+            el.maxLength=k==='name'?40:2000;
+            el.placeholder=k==='name'?'프리셋 이름':k==='negative'?'비워 두면 기존 네거티브 사용':'직접 입력';
+            inputs[k]=el;
+        }
+        const msg=node(form,'small','저장한 프리셋은 모든 채팅에서 쓸 수 있어요. 선택은 이 채팅에만 적용돼요.');
+        const controls=node(form,'div','','row');
+        if(item)button(controls,'삭제',e=>{
+            if(!e.currentTarget.dataset.confirm){
+                msg.textContent='모든 채팅에서 이 프리셋을 삭제할까요? 기존 사진은 유지돼요.';
+                e.currentTarget.dataset.confirm='yes';e.currentTarget.textContent='삭제 확정';return;
+            }
+            ctx().extensionSettings.pocketSNSStyles=presets().filter(x=>x.id!==item.id);
+            d.styleId='';ctx().saveSettingsDebounced();save();styleSettings(box,d);
+        });
+        button(controls,'취소',()=>styleSettings(box,d));
+        button(controls,'저장 및 적용',()=>{
+            const values=Object.fromEntries(Object.entries(inputs).map(([k,el])=>[k,el.value.trim()]));
+            if(!values.name||!(values.base||values.artist||values.negative)){msg.textContent='이름과 태그 한 가지 이상을 입력해 주세요.';return;}
+            if(presets().some(x=>x!==item && x.name===values.name)){msg.textContent='이미 사용 중인 이름이에요.';return;}
+            const target=item||{id:'s'+Date.now().toString(36)};
+            Object.assign(target,values);
+            if(!item)(ctx().extensionSettings.pocketSNSStyles??=[]).push(target);
+            d.styleId=target.id;ctx().saveSettingsDebounced();save();styleSettings(box,d);
+        },'primary');
+        inputs.name.focus({preventScroll:true});box.scrollIntoView({block:'start'});
+    }
+}
+function rememberPhoto(d,path,label){
+    if(!path)return;
+    d.photos=[{path,label},...(d.photos||[]).filter(x=>x.path!==path)].slice(0,60);
+}
+function gallery(path='',post=null){
+    const d=data();
+    const files=new Map();
+    function add(src,label=''){if(src&&!files.has(src))files.set(src,label);}
+    for(const x of d.photos||[])add(x.path,x.label);
+    for(const f of Object.values(d.feeds))for(const p of f.posts)add(p.path);
+    add(path);
+    const view=node(panel,'dialog','','viewer');
+    view.onclose=()=>view.remove();
+    function show(src){
+        view.replaceChildren();
+        const top=node(view,'header');
+        node(top,'strong',src?'사진 보기':'이 채팅의 사진');
+        if(src)button(top,'전체 보기',()=>show(''));
+        button(top,'닫기',()=>view.close(),'closeView');
+        const body=node(view,'div','',src?'single':'gallery');
+        if(!src){
+            if(!files.size)node(body,'small','생성한 사진이 여기에 모여요.');
+            for(const url of files.keys()){
+                const thumb=button(body,'',()=>show(url));
+                picture(thumb,url,'사진 열기',false);
+            }
+            return;
+        }
+        const img=picture(body,src,'원본 사진',false);
+        if(!img)return;
+        img.onclick=()=>body.classList.toggle('zoom');
+        const bar=node(view,'div','','tools');
+        node(bar,'small',files.get(src));
+        const link=node(bar,'a','원본 저장');link.href=img.src;link.download='Pocket-SNS-'+Date.now()+'.png';
+        if(post && src===post.path && d.image){
+            const picker=stylePicker(view,d);
+            button(picker,'다시 그리기',()=>{view.close();run('photo',post,null,true);},'primary');
+            node(view,'small','선택한 그림체를 이 채팅에 적용해요. 재생성 시 Anlas가 소모될 수 있어요.');
+        }
+    }
+    show(path);view.showModal();
+}
+
 function setting(d,k){return d.prompts?.[k] ?? defaults[k];}
 function guidance(d){
     return [setting(d,'common'),setting(d,'app'+app),app===4?'':setting(d,alt?'private':'main'),
@@ -232,12 +330,12 @@ function guidance(d){
 function promptOptions(root,d){
     const box=node(root,'details');
     node(box,'summary','이미지 지침 · NovelAI 태그 편집');
-    node(box,'small','지침은 영어로 작성해 주세요. 통합은 새 글부터, 분리는 사진 요청 때마다 적용돼요. 고정 외형은 인물 없는 장면에도 붙으니 필요하면 비워 두세요.');
+    node(box,'small','지침은 영어로 작성해 주세요. 통합은 새 글부터, 분리는 사진 요청 때 적용돼요. 그림체 비교 시 같은 장면 태그를 재사용해요. 고정 외형은 인물 없는 장면에도 붙으니 필요하면 비워 두세요.');
     box.ontoggle=()=>{
     if(!box.open||box.childElementCount>2)return;
     const fields={common:'공통 이미지 지침',main:'앞계',private:'뒷계'};
     apps.forEach((name,i)=>fields['app'+i]=name);
-    Object.assign(fields,{base:'베이스 태그',artist:'작가 태그',negative:'네거티브 태그'});
+    Object.assign(fields,{base:'기존 베이스 태그',artist:'기존 작가 태그',negative:'기존 네거티브 태그'});
     for(const [k,title] of Object.entries(fields)){
         const label=node(box,'label',title);
         const t=node(label,'textarea');
@@ -312,6 +410,8 @@ function options(root,d){
     node(root,'small','양방향은 뒷계까지 공유해요. 모드를 바꾸면 연동 기록이 초기화돼요.');
     select('사진','image',['텍스트만','눌러서 생성','새 글마다 자동']);
     node(root,'small','사진은 NovelAI 키가 필요하고 Anlas가 소모될 수 있어요.');
+    styleSettings(node(root,'div','','styleBox'),d);
+    button(root,'사진 모아보기',()=>gallery(),'more');
     const advanced=node(root,'details','','advanced');
     node(advanced,'summary','고급 설정');
     advanced.ontoggle=()=>{
@@ -417,7 +517,7 @@ function conversation(card,p,original=p){
             shown=true;
             const wrap=node(copy,'div','','attachment');
             node(wrap,'small',body.slice(7).trim()||'사진');
-            if(data().image && p.path)picture(wrap,p.path,'보낸 사진');
+            if(data().image && p.path)picture(wrap,p.path,'보낸 사진',true,mine?original:null);
             if(data().image && mine)button(wrap,p.path?'사진 재생성':'사진 생성',()=>run('photo',original));
         }else node(copy,'p',body.replace(/^\[PHOTO\]\s*/,''),mine?'out':'');
     });
@@ -453,6 +553,7 @@ function progress(){
 function draw(){
     if(!panel.open)return;
     cards=new WeakMap();
+    panel.querySelector('.viewer')?.close();
     panel.replaceChildren();
     panel.dataset.app=app;
     panel.style.setProperty('--brand',themes[app]);
@@ -525,7 +626,7 @@ function renderCard(root,p,f,id,d){
             const copy=node(card,'div','','copy');
             node(copy,'p',p.text);
         }
-        if(d.image && p.path)picture(card,p.path,'게시물 사진');
+        if(d.image && p.path)picture(card,p.path,'게시물 사진',true,p);
         else if(d.image && (app===0||app===2))button(card,'사진 생성',()=>run('photo',p),'media');
         const actions=node(card,'div','','actions');
         const like=button(actions,(p.liked?'♥ ':'♡ ')+(p.likes+Number(!!p.liked)),()=>{
@@ -557,18 +658,26 @@ function renderCard(root,p,f,id,d){
         }};
         return card;
 }
-function picture(parent,path,altText){
+function picture(parent,path,altText,open=true,post=null){
     const url=new URL(path,location.href);
     if(url.origin!==location.origin)return;
     const img=node(parent,'img');img.loading='lazy';img.decoding='async';img.src=url.href;img.alt=altText;
+    if(open && !parent.closest('button')){
+        img.tabIndex=0;img.style.cursor='zoom-in';
+        img.onclick=()=>gallery(path,post);
+        img.onkeydown=e=>{if(e.key==='Enter')img.click();};
+    }
+    return img;
 }
 async function photo(tags,d,square=false){
+    const style=selected(d);
+    const base=style?style.base:setting(d,'base'), artist=style?style.artist:setting(d,'artist');
     const res=await fetch('/api/novelai/generate-image',{method:'POST',headers:ctx().getRequestHeaders(),
-        body:JSON.stringify({prompt:[setting(d,'base'),setting(d,'artist'),fixed(d),tags].filter(Boolean).join(', '),negative_prompt:setting(d,'negative'),model:'nai-diffusion-4-5-full',sampler:'k_euler_ancestral',scheduler:'karras',width:square?768:832,height:square?768:1216,steps:23,scale:5,upscale_ratio:1})});
+        body:JSON.stringify({prompt:[base,artist,fixed(d),tags].filter(Boolean).join(', '),negative_prompt:style?.negative||setting(d,'negative'),model:'nai-diffusion-4-5-full',sampler:'k_euler_ancestral',scheduler:'karras',width:square?768:832,height:square?768:1216,steps:23,scale:5,upscale_ratio:1})});
     if(!res.ok)throw Error('NovelAI 오류 '+res.status+' · 키, 잔액과 모델을 확인해 주세요.');
     return await saveBase64AsFile(await res.text(),'PocketSNS','sns_'+Date.now(),'png');
 }
-async function run(kind,p,preview=null){
+async function run(kind,p,preview=null,reuse=false){
     if(busy || !valid())return;
     if(ctx().isGenerating()){status='채팅 답변이 끝난 뒤 다시 눌러 주세요.';progress();return;}
     const stamp=epoch, id=valid(), current=()=>epoch===stamp && valid()===id;
@@ -662,7 +771,7 @@ async function run(kind,p,preview=null){
         }
         const source=p;
         let tags=source.tags;
-        if(d.split || !tags){
+        if((d.split && !reuse) || !tags){
             status='이미지 태그 작성 중…';progress();
             const raw=await requestText({
                 quietPrompt:guidance(d)+'\n'+roles[app]+' for '+person()+
@@ -674,11 +783,13 @@ async function run(kind,p,preview=null){
             if(!current())return;
             tags=clean(raw,1200);
             if(!tags || /[{}]/.test(tags))throw SyntaxError();
-            if(!d.split){source.tags=tags;save();}
+            source.tags=tags;save();
         }
         status='사진 생성 중…';progress();
         const path=await photo(tags,d);
         if(!current())return;
+        if(p.path && !d.photos?.some(x=>x.path===p.path))rememberPhoto(d,p.path,person());
+        rememberPhoto(d,path,[person(),selected(d)?.name].filter(Boolean).join(' · '));
         p.path=path;
         save();
     }catch(e){
@@ -733,10 +844,10 @@ eventSource.on(eventTypes.CHARACTER_MESSAGE_RENDERED,(_,type)=>{
     if(type==='first_message')return;
     if(!valid()||busy)return;
     const d=ctx().chatMetadata[key];
-    if(!d?.turns || !d.enabled[app] || (panel.open && (settings || directory || room)))return;
+    if(!d?.turns || !d.enabled[app] || (panel.open && (settings || directory || room || panel.querySelector('.viewer'))))return;
     d.count++;
     if(d.count<[0,3,5,10][d.turns]){save();return;}
     d.count=0;save();
     const stamp=epoch, target=channel();
-    setTimeout(()=>{if(stamp===epoch && valid() && target===channel() && d.turns && d.enabled[app] && !(panel.open && (settings || directory || room)))run('post');},900);
+    setTimeout(()=>{if(stamp===epoch && valid() && target===channel() && d.turns && d.enabled[app] && !(panel.open && (settings || directory || room || panel.querySelector('.viewer'))))run('post');},900);
 });

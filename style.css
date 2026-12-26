@@ -163,3 +163,21 @@
 #pocketSNS .older{color:var(--blue);text-align:left;order:3}
 #pocketSNS .advanced>summary{padding:13px;background:var(--wash);border-radius:14px}
 #pocketSNS .settings h3{margin:14px 0}
+#pocketSNS .styleBox{margin-top:16px;padding:14px;background:var(--tile);border-radius:16px}
+#pocketSNS .styles,#pocketSNS .tools{display:flex;align-items:center;gap:5px;margin-top:9px}
+#pocketSNS .styles select{flex:1;min-width:0}
+#pocketSNS .editor label{display:block;background:none;padding:0;margin:8px 0;font-size:13px}
+#pocketSNS .editor :is(textarea,input){display:block;margin-top:4px;width:100%;background:var(--wash);padding:9px;border-radius:10px}
+#pocketSNS .editor textarea{height:64px}
+#pocketSNS .editor .row{justify-content:flex-end;margin-top:10px}
+#pocketSNS .viewer{background:var(--bubble);color:var(--fg);padding:14px;border:1px solid var(--line);border-radius:20px;width:min(94vw,540px);max-height:92dvh;margin:auto}
+#pocketSNS .viewer::backdrop{background:#080b18bb}
+#pocketSNS .viewer header{padding:0 0 10px}
+#pocketSNS .viewer .single{overflow:auto;max-height:57dvh}
+#pocketSNS .single img{width:100%;max-height:57dvh;object-fit:contain;cursor:zoom-in}
+#pocketSNS .zoom img{width:auto;max-width:none;max-height:none;cursor:zoom-out}
+#pocketSNS .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px}
+#pocketSNS .gallery button{padding:0;overflow:hidden;aspect-ratio:1}
+#pocketSNS .gallery img{display:block;width:100%;height:100%;object-fit:cover}
+#pocketSNS .gallery small{grid-column:1/-1}
+#pocketSNS .tools a{color:var(--blue);margin-left:auto;white-space:nowrap}
