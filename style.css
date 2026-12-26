@@ -99,3 +99,31 @@
 #pocketSNS .copy img{display:block;max-width:100%;border-radius:12px}
 #pocketSNS[data-app="4"] .toolbar b{font-size:17px}
 @media(max-width:355px){#pocketSNS[data-app="4"] .toolbar{flex-wrap:wrap}}
+#pocketSNS :is(.who,.choose,.others,.chatRow,.personRow,.hero){display:flex;align-items:center;gap:10px}
+#pocketSNS .who{padding:13px 0;border-bottom:1px solid var(--line);gap:6px}
+#pocketSNS .choose{padding:0;text-align:left;min-width:0;flex:1}
+#pocketSNS .choose span:last-child{overflow:hidden;text-overflow:ellipsis}
+#pocketSNS .choose small{font-weight:400;font-size:10px}
+#pocketSNS .choose b{font-size:15px}
+#pocketSNS .portrait{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,hsl(var(--tone) 78% 85%),hsl(calc(var(--tone) + 40) 70% 72%));color:hsl(var(--tone) 44% 23%);font-size:16px;font-weight:700;overflow:hidden}
+#pocketSNS .portrait img{width:100%;height:100%;object-fit:cover}
+#pocketSNS .others{gap:0}
+#pocketSNS .others button{padding:0;margin-left:-7px}
+#pocketSNS .others .portrait{width:30px;height:30px;border:2px solid var(--bubble);font-size:11px}
+#pocketSNS .hero{flex-direction:column;border-radius:22px;margin:16px 0;padding:19px 10px;background:linear-gradient(135deg,#b796ff38,#90daff30),var(--tile);border:1px solid var(--line)}
+#pocketSNS .large{width:82px;height:82px;font-size:32px;box-shadow:0 0 0 4px #fff8,0 8px 22px #39366124}
+#pocketSNS .hero b{font-size:19px}
+#pocketSNS .hero small{text-align:center}
+#pocketSNS .hero .ghost{margin:0}
+#pocketSNS .personRow,#pocketSNS .chatRow{width:100%;padding:12px 5px;text-align:left;border-bottom:1px solid var(--line);border-radius:0;gap:12px;font-size:14px}
+#pocketSNS :is(.personRow,.chatRow)>small{margin-left:auto;font-size:11px;font-weight:400}
+#pocketSNS .chatRow>span:nth-child(2){min-width:0;flex:1}
+#pocketSNS .chatRow :is(strong,small){display:block;text-overflow:ellipsis;overflow:hidden}
+#pocketSNS .chatRow span small{font-weight:400;font-size:13px;margin-top:5px}
+#pocketSNS .chatRow .portrait{border-radius:16px;width:48px;height:48px}
+#pocketSNS .newTalk,#pocketSNS .discover{width:100%;margin:10px 0;background:var(--tile);color:var(--blue);padding:11px}
+#pocketSNS .newTalk{margin-top:0}
+#pocketSNS .hint{margin:18px auto!important;background:none!important;color:var(--sub)}
+#pocketSNS input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:var(--blue)}
+#pocketSNS .group{border-radius:14px}
+#pocketSNS .personRow b{overflow:hidden;text-overflow:ellipsis}
